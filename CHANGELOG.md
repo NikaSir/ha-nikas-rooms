@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.19 · UI 11.0.18
+
+- Синхронизированы NikaS UI v2.2, Navigation v1.3 и каноническая оболочка.
+- В заголовке отображаются полные версии панели и установленной интеграции.
+- Кнопка обновления учитывает тему и запрашивает актуальные реестры Home Assistant.
+
 ## 0.1.18 · UI 11.0.17
 
 - Resolve a child device’s room through its parent when it has no explicit area.

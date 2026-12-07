@@ -8,6 +8,7 @@ from pathlib import Path
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import IntegrationNotFound, async_get_integration
 
 from .const import DOMAIN
 
@@ -22,8 +23,8 @@ PANEL_PRESERVED_YAML_ROUTE = "/dashboard-rooms/rooms"
 PANEL_PARENT_ROUTE = "/home/overview"
 PANEL_ICON = "mdi:floor-plan"
 PANEL_WEB_COMPONENT = "nikas-rooms-v11"
-PANEL_UI_VERSION = "11.0.17"
-PANEL_TEMPLATE_VERSION = "1.9"
+PANEL_UI_VERSION = "11.0.18"
+PANEL_TEMPLATE_VERSION = "2.2"
 PANEL_STATIC_URL = "/nikas_rooms_panel"
 PANEL_STATIC_REGISTERED = "panel_static_registered"
 PANEL_ROUTE_REGISTERED = "panel_route_registered"
@@ -62,6 +63,11 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         )
         return
 
+    try:
+        version = (await async_get_integration(hass, DOMAIN)).version
+    except IntegrationNotFound:
+        version = None
+
     await panel_custom.async_register_panel(
         hass=hass,
         frontend_url_path=PANEL_URL_PATH,
@@ -72,7 +78,10 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         embed_iframe=False,
         require_admin=False,
         handle_safe_area=True,
-        config=PANEL_METADATA,
+        config={
+            **PANEL_METADATA,
+            "integration_version": str(version) if version is not None else None,
+        },
     )
     domain_data[PANEL_ROUTE_REGISTERED] = True
 

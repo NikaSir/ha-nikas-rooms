@@ -1,4 +1,4 @@
-/* NikaS Rooms UI v11.0.17 · NikaS UI Standard v2.2 · Shell v2.1 */
+/* NikaS Rooms UI v11.0.18 · NikaS UI Standard v2.2 · Shell v2.1 */
 /* NikaS specialized panel shell source kit v2.1.
  * Copy this file into a panel repository at build time and concatenate it into
  * that panel's single autonomous production bundle. Runtime imports are forbidden.
@@ -69,17 +69,19 @@ function nikasShellV2Styles() {
       display:grid;place-items:center;color:var(--primary-text-color,#17191c);cursor:pointer
     }
     .nikas-shell__side-action--right{justify-self:end;color:var(--primary-color,#03a9d9)}
+    .nikas-shell__side-action--refresh{color:#fff;background:#1c1c1c;background:color-mix(in srgb,var(--card-background-color,#fff) 8%,#1c1c1c)}
+    .nikas-shell__side-action--refresh[data-nikas-color-mode="light"]{color:#000;background:#fff}
     .nikas-shell__side-action:disabled{opacity:.55;cursor:wait}
     .nikas-shell__side-action ha-icon{--mdc-icon-size:25px}
     .nikas-shell__title{
       justify-self:center;inline-size:min(360px,100%);block-size:52px;padding:5px 14px;
-      border:1px solid color-mix(in srgb,var(--primary-color,#03a9d9) 24%,var(--divider-color,#dfe3e8));
-      border-radius:16px;background:color-mix(in srgb,var(--primary-color,#03a9d9) 5%,var(--card-background-color,#fff));
-      box-shadow:0 5px 16px rgba(23,45,76,.06);color:inherit;display:grid;place-content:center;
+      border:1px solid color-mix(in srgb,var(--primary-color,#03a9d9) 12%,var(--divider-color,#dfe3e8));
+      border-radius:16px;background:color-mix(in srgb,var(--primary-color,#03a9d9) 3%,var(--card-background-color,#fff));
+      box-shadow:0 5px 16px rgba(23,45,76,.06);color:inherit;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;
       text-align:center;cursor:pointer;line-height:1.08
     }
-    .nikas-shell__title strong{display:block;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:23px;font-weight:800}
-    .nikas-shell__title small{display:block;font-size:14px;font-weight:560;color:var(--secondary-text-color,#68737d)}
+    .nikas-shell__title strong{display:block;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;font-weight:700}
+    .nikas-shell__title small{display:block;max-inline-size:100%;white-space:nowrap;font-size:clamp(11px,calc((100cqi - 150px) * .057),14px);font-weight:500;font-variant-numeric:tabular-nums;color:var(--secondary-text-color,#68737d)}
     .nikas-shell__title:active{
       transform:scale(.985);border-color:color-mix(in srgb,var(--primary-color,#03a9d9) 42%,var(--divider-color,#dfe3e8));
       background:color-mix(in srgb,var(--primary-color,#03a9d9) 13%,var(--card-background-color,#fff));
@@ -123,7 +125,7 @@ function nikasShellV2Styles() {
     @container nikas-panel (max-width:359px){
       .nikas-shell__header{grid-template-columns:48px minmax(0,1fr) 48px}
       .nikas-shell__title{inline-size:100%;padding-inline:8px}
-      .nikas-shell__title strong{font-size:21px}.nikas-shell__title small{font-size:13px}
+      .nikas-shell__title strong{font-size:20px}.nikas-shell__title small{font-size:clamp(11px,calc((100cqi - 135px) * .055),12px)}
     }
   `;
 }
@@ -312,7 +314,7 @@ function navigateNikasShell(path, { captureSource = false } = {}) {
 }
 
 const ELEMENT_NAME = "nikas-rooms-v11";
-const UI_VERSION = "11.0.17";
+const UI_VERSION = "11.0.18";
 const PANEL_ROOT = "/dashboard-rooms-v11";
 const PARENT_ROUTE = "/home/overview";
 const ROOT_PATH = "/dashboard-rooms-v11/rooms";
@@ -553,18 +555,20 @@ class NikasRoomsV11 extends HTMLElement {
 
   set panel(value) {
     this._panel = value;
+    this.updateHeader();
   }
 
   set hass(value) {
     const previous = this._hass;
     this._hass = value;
+    if (previous?.themes?.darkMode !== value?.themes?.darkMode) this.syncRefreshState();
     this.syncHouseRoute();
     const snapshot = this.hassRegistrySnapshot();
     const registriesChanged = !previous
       || previous.areas !== value?.areas
       || previous.devices !== value?.devices
       || previous.entities !== value?.entities;
-    if (snapshot && (!this._registries || registriesChanged)) {
+    if (snapshot && this._refreshPhase !== "busy" && (!this._registries || registriesChanged)) {
       this.applyRegistrySnapshot(snapshot, Boolean(this._registries));
       return;
     }
@@ -621,10 +625,10 @@ class NikasRoomsV11 extends HTMLElement {
           <button class="nikas-shell__side-action shell-button menu" type="button" aria-label="Меню Home Assistant">
             <ha-icon icon="mdi:menu"></ha-icon>
           </button>
-          <button class="nikas-shell__title title-return" type="button" data-path="${PARENT_ROUTE}" aria-label="Вернуться">
-            <strong>Помещения</strong><small>UI v${UI_VERSION}</small>
+          <button class="nikas-shell__title title-return" type="button" data-path="${PARENT_ROUTE}" aria-label="Вернуться" aria-describedby="header-version">
+            <strong>Помещения</strong><small id="header-version">UI v${UI_VERSION} / —</small>
           </button>
-          <button class="nikas-shell__side-action nikas-shell__side-action--right shell-button refresh" type="button" aria-label="Обновить">
+          <button class="nikas-shell__side-action nikas-shell__side-action--right nikas-shell__side-action--refresh shell-button refresh" type="button" aria-label="Обновить">
             <ha-icon icon="mdi:refresh"></ha-icon>
           </button>
         </header>
@@ -658,6 +662,7 @@ class NikasRoomsV11 extends HTMLElement {
     this._viewport.addEventListener("touchend", (event) => this.touchEnd(event), { passive: false });
     this._viewport.addEventListener("touchcancel", (event) => this.touchEnd(event), { passive: false });
     this.updateHeader();
+    this.syncRefreshState();
     this.updateTabs();
     this.applyTransform();
   }
@@ -1011,8 +1016,8 @@ class NikasRoomsV11 extends HTMLElement {
   async loadRegistries(force = false) {
     this.mountShell();
     const snapshot = this.hassRegistrySnapshot();
-    if (snapshot) {
-      this.applyRegistrySnapshot(snapshot, force);
+    if (snapshot && !force) {
+      this.applyRegistrySnapshot(snapshot);
       return true;
     }
     if (this._loading) return false;
@@ -1181,6 +1186,10 @@ class NikasRoomsV11 extends HTMLElement {
 
   navigate(path) {
     if (!path || !path.startsWith("/")) return;
+    if (path === PARENT_ROUTE) {
+      navigateNikasShell(path);
+      return;
+    }
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (current === path) return;
     const anchor = this._navigationProxy || this.shadowRoot?.getElementById("navigation-proxy");
@@ -1654,23 +1663,26 @@ class NikasRoomsV11 extends HTMLElement {
 
   headerModel(route = this._activeRoute || this.route()) {
     const room = route.slug ? this.room(route.slug) : null;
+    const installedVersion = this._panel?.config?.integration_version;
+    const versionLabel = typeof installedVersion === "string" ? installedVersion.trim() || "—" : "—";
+    const subtitle = `UI v${UI_VERSION} / ${versionLabel}`;
     if (route.kind === "overview") {
       return {
         title: "Помещения",
-        subtitle: `UI v${UI_VERSION}`,
+        subtitle,
         backPath: PARENT_ROUTE,
       };
     }
     if (route.kind === "diagnostics") {
       return {
         title: room?.name || "Помещение",
-        subtitle: `UI v${UI_VERSION}`,
+        subtitle,
         backPath: room ? `/dashboard-rooms-v11/room-${room.slug}` : ROOT_PATH,
       };
     }
     return {
       title: room?.name || "Помещение",
-      subtitle: `UI v${UI_VERSION}`,
+      subtitle,
       backPath: ROOT_PATH,
     };
   }
@@ -1713,6 +1725,10 @@ class NikasRoomsV11 extends HTMLElement {
   syncRefreshState() {
     const refresh = this.shadowRoot?.querySelector(".refresh");
     if (!refresh) return;
+    const darkMode = this._hass?.themes?.darkMode
+      ?? window.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
+    const colorMode = darkMode ? "dark" : "light";
+    if (refresh.dataset.nikasColorMode !== colorMode) refresh.dataset.nikasColorMode = colorMode;
     const phase = this._refreshPhase;
     const busy = phase === "busy" || (phase === "idle" && this._loading);
     const iconName = phase === "success"
@@ -1920,9 +1936,9 @@ class NikasRoomsV11 extends HTMLElement {
       }
       *{box-sizing:border-box}
       @keyframes nikas-refresh-spin{to{transform:rotate(360deg)}}
-      .refresh.is-busy ha-icon{animation:nikas-refresh-spin .8s linear infinite}
-      .refresh.is-success{color:#43a047}
-      .refresh.is-error{color:#e53935}
+      .refresh.is-busy ha-icon{animation:nikas-refresh-spin .9s linear infinite}
+      .shell-button.refresh.is-success{color:#43a047}
+      .shell-button.refresh.is-error{color:#e53935}
       @media (prefers-reduced-motion:reduce){.refresh.is-busy ha-icon{animation:none}}
       button{
         appearance:none;-webkit-appearance:none;font:inherit;touch-action:manipulation;
@@ -1935,37 +1951,8 @@ class NikasRoomsV11 extends HTMLElement {
         background:var(--primary-background-color,#f7f7f7);overscroll-behavior:none
       }
       .navigation-proxy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
-      .header{
-        position:relative;z-index:20;min-width:0;padding:env(safe-area-inset-top,0px)
-          max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));
-        display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;
-        background:color-mix(in srgb,var(--primary-background-color,#f7f7f7) 97%,transparent);
-        border-bottom:1px solid color-mix(in srgb,var(--divider-color,#dfe3e8) 70%,transparent);
-        backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%)
-      }
-      .shell-button{
-        width:44px;height:44px;padding:0;border:1px solid color-mix(in srgb,var(--divider-color,#dfe3e8) 72%,transparent);
-        border-radius:16px;background:var(--card-background-color,#fff);box-shadow:0 7px 20px rgba(23,45,76,.08);
-        display:grid;place-items:center;color:var(--primary-text-color,#17191c);cursor:pointer
-      }
-      .shell-button.refresh{justify-self:end;color:var(--primary-color,#03a9d9)}
-      .shell-button ha-icon{--mdc-icon-size:25px}
-      .shell-button:disabled{opacity:.52;cursor:wait}
-      .title-return{
-        justify-self:center;min-width:min(290px,100%);max-width:100%;min-height:44px;padding:5px 14px;
-        border:1px solid color-mix(in srgb,var(--primary-color,#03a9d9) 24%,var(--divider-color,#dfe3e8));
-        border-radius:16px;background:color-mix(in srgb,var(--primary-color,#03a9d9) 5%,var(--card-background-color,#fff));
-        box-shadow:0 5px 16px rgba(23,45,76,.06);color:inherit;display:grid;place-content:center;text-align:center;
-        cursor:pointer;line-height:1.08
-      }
-      .title-return strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:23px;font-weight:800}
-      .title-return small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:560;color:var(--secondary-text-color,#68737d)}
-      .title-return:active{
-        transform:scale(.985);border-color:color-mix(in srgb,var(--primary-color,#03a9d9) 42%,var(--divider-color,#dfe3e8));
-        background:color-mix(in srgb,var(--primary-color,#03a9d9) 13%,var(--card-background-color,#fff));
-        box-shadow:0 2px 7px rgba(23,45,76,.05)
-      }
-      .title-return:focus-visible,.shell-button:focus-visible,.tabs button:focus-visible{
+      #header-version{font-size:clamp(11px,calc(2.27px + 2.73cqw),14px)}
+      .tabs button:focus-visible{
         outline:2px solid var(--primary-color,#03a9d9);outline-offset:2px
       }
       .viewport{
@@ -2095,9 +2082,6 @@ class NikasRoomsV11 extends HTMLElement {
         .floor h2{height:20px;margin-bottom:2px}.overview{gap:3px}
       }
       @media(max-width:390px){
-        .header{grid-template-columns:48px minmax(0,1fr) 48px;padding-inline:max(8px,env(safe-area-inset-left,0px))}
-        .title-return{min-width:0;width:100%;padding-inline:8px}
-        .title-return strong{font-size:21px}.title-return small{font-size:13px}
         .canvas{padding-inline:7px}.entity,.sensor-card{padding-inline:8px}
       }
       @media(min-width:850px){.canvas{width:min(900px,100%);margin:0 auto}}

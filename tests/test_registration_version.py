@@ -28,6 +28,9 @@ class RegistrationVersionTests(unittest.TestCase):
         http.StaticPathConfig = lambda *args, **kwargs: (args, kwargs)
         core = ModuleType("homeassistant.core")
         core.HomeAssistant = object
+        loader = ModuleType("homeassistant.loader")
+        loader.IntegrationNotFound = type("IntegrationNotFound", (Exception,), {})
+        loader.async_get_integration = AsyncMock(return_value=SimpleNamespace(version="7.8.9-beta001"))
         components = ModuleType("homeassistant.components")
         components.frontend = frontend
         components.panel_custom = panel_custom
@@ -39,6 +42,7 @@ class RegistrationVersionTests(unittest.TestCase):
             "homeassistant.components.panel_custom": panel_custom,
             "homeassistant.components.http": http,
             "homeassistant.core": core,
+            "homeassistant.loader": loader,
         }
         with patch.dict(sys.modules, modules):
             spec = importlib.util.spec_from_file_location(
@@ -50,6 +54,7 @@ class RegistrationVersionTests(unittest.TestCase):
                 data={}, http=SimpleNamespace(async_register_static_paths=AsyncMock()),
             )
             asyncio.run(panel.async_register_panel(hass))
+        loader.async_get_integration.assert_awaited_once_with(hass, "nikas_rooms")
         panel_custom.async_register_panel.assert_awaited_once()
         self.registration = panel_custom.async_register_panel.await_args.kwargs
         bundle = (COMPONENT / "frontend" / panel.PANEL_BUNDLE).read_text()
@@ -61,6 +66,9 @@ class RegistrationVersionTests(unittest.TestCase):
 
     def test_registered_metadata_matches_shipped_ui(self):
         self.assertEqual(self.registration["config"]["ui_version"], self.ui_version)
+
+    def test_registered_integration_version_comes_from_home_assistant(self):
+        self.assertEqual(self.registration["config"]["integration_version"], "7.8.9-beta001")
 
     def test_registered_url_cache_key_matches_shipped_ui(self):
         query = parse_qs(urlsplit(self.registration["module_url"]).query)

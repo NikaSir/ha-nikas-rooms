@@ -11,7 +11,7 @@ permissions:
 jobs:
   repository-checks:
     name: repository-checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -28,6 +28,12 @@ jobs:
         run: |
           python scripts/check_standard_documents.py
           python tests/test_standard_document_sync.py
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify the shipped Rooms header in Chromium and WebKit
+        run: |
+          node tests/header_browser.cjs
+          ROOMS_BROWSER=webkit node tests/header_browser.cjs
 
   hacs:
     name: hacs
