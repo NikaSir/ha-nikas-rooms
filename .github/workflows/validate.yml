@@ -28,10 +28,14 @@ jobs:
         run: |
           python scripts/check_standard_documents.py
           python tests/test_standard_document_sync.py
-      - run: npm install --no-save --no-package-lock playwright@1.55.0
-      - run: npx playwright install --with-deps chromium webkit
+      - name: Install Chromium and WebKit
+        timeout-minutes: 5
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rooms-browser" playwright@1.58.2
+          "$RUNNER_TEMP/rooms-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Verify the shipped Rooms header in Chromium and WebKit
         run: |
+          export NODE_PATH="$RUNNER_TEMP/rooms-browser/node_modules"
           node tests/header_browser.cjs
           ROOMS_BROWSER=webkit node tests/header_browser.cjs
 
