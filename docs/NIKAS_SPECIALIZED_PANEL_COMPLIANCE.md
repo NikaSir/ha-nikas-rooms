@@ -1,4 +1,4 @@
-# Rooms v11 — соответствие NikaS UI Standard v1.9
+# Rooms v11 — NikaS UI Standard v2.2 и Navigation v1.3
 
 | Требование | Реализация |
 | --- | --- |
@@ -14,7 +14,7 @@
 | Команды | Нет прямых toggle/service calls; только штатный `more-info` |
 | Мобильные нажатия | Прямой `touchend`, резервный `pointerup` и отсечение synthetic click |
 | Ссылка «Дом» | Runtime-поиск `nikas-house-overview`; поддержаны `/dashboard-house-v11/home` и `/dashboard-house-v12/home` |
-| Версия | UI `11.0.13`, cache key и panel manifest согласованы |
+| Версии | Заголовок показывает `UI v11.0.18 / 0.1.19` для этой сборки. Версию UI задаёт бандл, версию установленной интеграции предоставляет Home Assistant. |
 
 ## Проверка на устройстве
 

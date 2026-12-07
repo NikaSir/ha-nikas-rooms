@@ -8,7 +8,7 @@
     "custom_components/nikas_rooms/frontend/nikas-rooms-panel.js"
   ],
   "production_entrypoint": "custom_components/nikas_rooms/frontend/nikas-rooms-panel.js",
-  "ui_version": "11.0.17",
+  "ui_version": "11.0.18",
   "panel_root": "/dashboard-rooms-v11",
   "entry_route": "/dashboard-rooms-v11/rooms",
   "preserved_route": "/dashboard-rooms/rooms",
@@ -23,13 +23,13 @@
   "data_source": "Home Assistant Area, Device, Entity and Label registries plus hass.states",
   "command_policy": "No direct toggle or service call; open native Home Assistant more-info only",
   "canonical_repository": "NikaSir/ha-contract-generated-ui",
-  "standard_sha256": "e150c4ce087635c0cbc25031a6ce1b8489ba0902da3745335af88457484963dc",
-  "navigation_contract_sha256": "04c81cb498de3bd9ac35b7e70ed8a90fa4376ed3a31bcedb1fe5cc3cb53e05a6",
+  "standard_sha256": "be66deb5712edbd6075cc09311fdcd94025434e26c7d1a996b22588bff5547d7",
+  "navigation_contract_sha256": "26269e700cffa7cc1b0a2f93ff6314ed3d366f988460168c312324511f282423",
   "build_source_files": [
     "custom_components/nikas_rooms/frontend/src/shell-v2.js",
     "custom_components/nikas_rooms/frontend/src/nikas-rooms-panel.js"
   ],
-  "shell_source_sha256": "b7dbb84bb2f950fce75591266d6de7dbff824f4d480f455f0b8cbb0866a1c176",
+  "shell_source_sha256": "398d6ff9eb5b1fb11d771e174ae7b010908c276681b1ca14e9757073ee10bb1c",
   "shell_contract": {
     "version": "2.1",
     "host_boundary": "ha-panel",
@@ -45,10 +45,10 @@
     ]
   },
   "refresh_action_feedback": {
-    "version": "1.1",
+    "version": "1.3",
     "status": "implemented",
     "path": "docs/NIKAS_REFRESH_ACTION_CONTRACT.md",
-    "sha256": "69f73e9d5949a2564f2bcef3059039cc339c12c9e8dfe71cfa9f24a45b78d2a8",
+    "sha256": "c778927d0a94aa48c818916f49fc295a60f51d26367c3c85ecb9bf789ee463e2",
     "minimum_visible_ms": 900,
     "result_visible_ms": 1400,
     "duplicate_activation": "blocked_while_busy",
@@ -62,7 +62,11 @@
       "viewport",
       "scroll",
       "zoom"
-    ]
+    ],
+    "idle_busy_color": {
+      "light": "#000000",
+      "dark": "#ffffff"
+    }
   },
   "peer_device_selector": {
     "present": false,
