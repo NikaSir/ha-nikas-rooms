@@ -1,0 +1,64 @@
+{
+  "schema": "nikas-branch-archive-v1",
+  "repository": "NikaSir/ha-nikas-rooms",
+  "created_date": "2026-12-20",
+  "group": "B",
+  "archive_branch": "archive/group-b-2026-12-20",
+  "warning": "Архив исходных Git-коммитов. Не сливать с main. Не удалять без независимого git bundle.",
+  "branches": [
+    {
+      "name": "chore/nikas-brand-refresh-20260902",
+      "sha": "58735cf9459454d90b0f28304e7c802f62a81b8d",
+      "merged_pr": 2,
+      "squash_merge_sha": "0d5366bf1dbc34e0b449b79c7f06f7d8b520b4d3"
+    },
+    {
+      "name": "codex/fleet-maintenance-20260914",
+      "sha": "bffea05c3d8a87d1d1a39936542c417b1232ce84",
+      "merged_pr": 9,
+      "squash_merge_sha": "fc668b80790973a57f9f701f2bb1aab6b5c99161"
+    },
+    {
+      "name": "codex/hierarchical-title-navigation",
+      "sha": "95a5b86e41bc0fc9dff106dbf4621e070b692ea7",
+      "merged_pr": 8,
+      "squash_merge_sha": "aa0d5e211bb38cd95b52263e8391e55f99327090"
+    },
+    {
+      "name": "codex/pin-standard-documents-20260913",
+      "sha": "54afd8bc72de22296c0acdcc8da9da54bb0e840d",
+      "merged_pr": 7,
+      "squash_merge_sha": "03ee44f56459e2356f7680e5498858d0973000c5"
+    },
+    {
+      "name": "feat/unified-integration-icon-20260902",
+      "sha": "2287aa57265cbc6178009946596b2046786f0885",
+      "merged_pr": 1,
+      "squash_merge_sha": "7d5285c7f03d86cdef8c7a90d6b740fe13611283"
+    },
+    {
+      "name": "fix/a08-a10-a09-audit",
+      "sha": "a1c2545882fa7d4309e1b9e07f8a59f2e0f63f28",
+      "merged_pr": 3,
+      "squash_merge_sha": "34e9d8b2e0f36617a7d33cafc05154e724d9ca4e"
+    },
+    {
+      "name": "fix/a19-standard-v2-2",
+      "sha": "9b17c2502d60797f0a0bff6acc846efc3ea73310",
+      "merged_pr": 4,
+      "squash_merge_sha": "80f2e34c392198ed1efff9ea29b20f262af9efda"
+    },
+    {
+      "name": "fix/registration-ui-version",
+      "sha": "4c8f589e45e0f82c3b981c2e5292da5b75e416da",
+      "merged_pr": 6,
+      "squash_merge_sha": "4665cb3a5f94e3267e45914c262ba08ab5f5a726"
+    },
+    {
+      "name": "fix/required-python-syntax-validation",
+      "sha": "8d36309d83d62b68780f66ff1ece56be89c361ab",
+      "merged_pr": 5,
+      "squash_merge_sha": "4d0c8e1faf4a8829dca1d0d9e561323b347734ba"
+    }
+  ]
+}
